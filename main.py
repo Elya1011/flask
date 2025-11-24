@@ -33,7 +33,8 @@ def load_user(user_id):
 @app.route('/')
 @app.route('/home')
 def main_page():
-    return render_template('index.html')
+    ads = Ads.query.order_by(Ads.date.desc()).all()
+    return render_template('index.html', ads=ads)
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -105,12 +106,21 @@ def dashboard():
     user_ads = Ads.query.filter_by(user_id=current_user.id).all()
     return render_template('dashboard.html', ads=user_ads)
 
-# удалить объявление
-# @app.route('/ads/<int:id>')
-# def delete_ad(id):
-#     pass
 
+@app.route('/delete_ad/<int:id>', methods=['POST'])
+@login_required
+def delete_ad(id):
+    ad = Ads.query.get_or_404(id)
 
+    if ad.author != current_user:
+        flash('Вы можете удалять только свои объявления!', 'error')
+        return redirect(url_for('main_page'))
+
+    db.session.delete(ad)
+    db.session.commit()
+
+    flash('Объявление успешно удалено!', 'success')
+    return redirect(url_for('main_page'))
 
 
 if __name__ == '__main__':
