@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}
+dashboard
+{% endblock %}
+
+{% block body %}
+<div class="container">
+    <h1 class="text-center mb-4">Мои объявления</h1>
+
+    <div class="text-center mb-4">
+        <a href="{{ url_for('create_ad') }}" class="btn btn-primary">Создать новое объявление</a>
+        <a href="{{ url_for('main_page') }}" class="btn btn-outline-secondary">Все объявления</a>
+    </div>
+
+    {% if ads %}
+        <div class="row">
+            {% for ad in ads %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ ad.title }}</h5>
+                            <p class="card-text">{{ ad.description }}</p>
+                        </div>
+                        <div class="card-footer">
+                            <small class="text-muted d-block">
+                                Дата: {{ ad.date.strftime('%d.%m.%Y %H:%M') }}
+                            </small>
+
+                            <form action="{{ url_for('delete_ad', id=ad.id) }}" method="POST" class="mt-2">
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Вы уверены, что хотите удалить это объявление?')">
+                                    Удалить
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <h3>У вас пока нет объявлений</h3>
+            <p class="text-muted">Создайте первое объявление!</p>
+            <a href="{{ url_for('create_ad') }}" class="btn btn-primary">Создать объявление</a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

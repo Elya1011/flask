@@ -5,23 +5,61 @@ Home page
 {% endblock %}
 
 {% block body %}
-<body class="d-flex h-100 text-center text-bg-dark">
-<div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">
-    <header class="mb-auto">
-        <div> <h3 class="float-md-start mb-30">Welcome</h3>
-            <nav class="nav nav-masthead justify-content-center float-md-end">
-                <a class="nav-link fw-bold py-1 px-10 active" aria-current="page" href="/">Home</a>
-                <a class="nav-link fw-bold py-1 px-10" href="/dashboard">dashboard</a>
-                <a class="nav-link fw-bold py-1 px-10" href="/create">add_ad</a>
-            </nav>
+<div class="container">
+    <h1 class="text-center mb-4">Все объявления</h1>
+
+    {% if current_user.is_authenticated %}
+        <div class="text-center mb-4">
+            <a href="{{ url_for('create_ad') }}" class="btn btn-primary">Создать объявление</a>
         </div>
-    </header>
-    <main class="px-50">
-        <h1> Создай своё объявление!</h1>
-        <p class="lead">Здесь ты можешь создать объявление или посмотреть уже готовые!</p>
-    </main>
-    <footer class="mt-auto text-white-50">
-        <p> Cover template for hm_netologia </p>
-    </footer>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary me-2">Войдите</a>
+            или
+            <a href="{{ url_for('register') }}" class="btn btn-outline-success ms-2">Зарегистрируйтесь</a>
+            чтобы создавать объявления
+        </div>
+    {% endif %}
+
+    {% if ads %}
+        <div class="row">
+            {% for ad in ads %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ ad.title }}</h5>
+                            <p class="card-text">{{ ad.description|truncate(100) }}</p>
+
+                            {% if ad.description|length > 100 %}
+                                <button class="btn btn-sm btn-outline-secondary"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#desc-{{ ad.id }}">
+                                    Показать полностью
+                                </button>
+                                <div class="collapse" id="desc-{{ ad.id }}">
+                                    <p class="card-text mt-2">{{ ad.description }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer">
+                            <small class="text-muted">
+                                Автор: {{ ad.author.first_name }} {{ ad.author.last_name }}<br>
+                                Дата: {{ ad.date.strftime('%d.%m.%Y %H:%M') }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <h3>Пока нет объявлений</h3>
+            <p class="text-muted">Будьте первым, кто создаст объявление!</p>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('create_ad') }}" class="btn btn-primary">Создать первое объявление</a>
+            {% endif %}
+        </div>
+    {% endif %}
 </div>
 {% endblock %}

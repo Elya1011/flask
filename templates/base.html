@@ -7,6 +7,27 @@
     <title> {% block title %}{% endblock %}</title>
 </head>
 <body class="d-flex h-100 text-center text-bg-dark">
+    <nav>
+        {% if current_user.is_authenticated %}
+            Привет, {{ current_user.first_name }}!
+            <a class="nav-link fw-bold py-1 px-10" href="{{ url_for('dashboard') }}">Мои объявления</a>
+            <a class="nav-link fw-bold py-1 px-10" href="{{ url_for('main_page') }}">Главная</a>
+            <a class="nav-link fw-bold py-1 px-10" href="{{ url_for('create_ad') }}">Создать объявление</a>
+            <a class="nav-link fw-bold py-1 px-10" href="{{ url_for('logout') }}">Выйти</a>
+        {% else %}
+            <a class="nav-link fw-bold py-1 px-10" href="{{ url_for('login') }}">Войти</a>
+            <a class="nav-link fw-bold py-1 px-10" href="{{ url_for('register') }}">Зарегистрироваться</a>
+        {% endif %}
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
     {% block body %}{% endblock %}
 </body>
 </html>
