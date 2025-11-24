@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}
+register page
+{% endblock %}
+
+{% block body %}
+<div class="form-container">
+    <h2>Вход в систему</h2>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.email.label }}
+            {{ form.email(class="form-control") }}
+            {% if form.email.errors %}
+                <div class="errors">
+                    {% for error in form.email.errors %}
+                        <span>{{ error }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            {{ form.password.label }}
+            {{ form.password(class="form-control") }}
+            {% if form.password.errors %}
+                <div class="errors">
+                    {% for error in form.password.errors %}
+                        <span>{{ error }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            {{ form.remember.label }}
+            {{ form.remember() }}
+        </div>
+
+        <div class="form-group">
+            {{ form.submit(class="btn") }}
+        </div>
+    </form>
+
+    <p style="margin-top: 15px; text-align: center;">
+        Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрируйтесь</a>
+    </p>
+</div>
+{% endblock %}
